@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>آشور ميديا | Ashur Media</title>
     <style>
-        /* --- الألوان والهوية البصرية (طابع إلكتروني متطور) --- */
+        /* --- الألوان والهوية البصرية --- */
         :root {
             --bg-dark: #0b0c10;
             --bg-card: #1f2833;
@@ -28,7 +28,7 @@
             padding-bottom: 60px;
         }
 
-        /* --- الهيدر (Header) --- */
+        /* --- الهيدر --- */
         header {
             background: linear-gradient(135deg, #120c1f, #1f2833);
             padding: 20px;
@@ -57,6 +57,7 @@
             margin: 20px auto;
             max-width: 1200px;
             padding: 0 15px;
+            flex-wrap: wrap;
         }
 
         .tab-btn {
@@ -167,7 +168,7 @@
             box-shadow: 0 0 8px var(--neon-purple);
         }
 
-        /* --- لوحة تحكم الآدمن --- */
+        /* --- لوحة تحكم الآدمن المحمية --- */
         .admin-box {
             background-color: var(--bg-card);
             border-radius: 12px;
@@ -175,6 +176,7 @@
             border: 1px solid var(--neon-blue);
             max-width: 600px;
             margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.1);
         }
 
         .admin-box h2 {
@@ -224,7 +226,6 @@
             box-shadow: 0 0 15px var(--neon-blue);
         }
 
-        /* إدارة السلع الحالية للآدمن */
         .admin-items-list {
             margin-top: 30px;
         }
@@ -249,7 +250,6 @@
             cursor: pointer;
         }
 
-        /* انيميشن بسيط لشراء السلعة */
         .buy-popup {
             position: fixed;
             top: 20px;
@@ -268,7 +268,7 @@
 </head>
 <body>
 
-    <!-- التنبيهات منبثقة -->
+    <!-- التنبيهات المنبثقة -->
     <div id="buyPopup" class="buy-popup">تم اختيار الخدمة بنجاح! جاري توجيهك...</div>
 
     <!-- الهيدر -->
@@ -278,12 +278,12 @@
     </header>
 
     <!-- أزرار التنقل بين الأقسام -->
-    <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchPage('all')">كل الخدمات</button>
-        <button class="tab-btn" onclick="switchPage('instagram')">إنستغرام</button>
-        <button class="tab-btn" onclick="switchPage('tiktok')">تيك توك</button>
-        <button class="tab-btn" onclick="switchPage('accounts')">بيع حسابات</button>
-        <button class="tab-btn admin-btn" onclick="switchPage('admin')">لوحة الآدمن ⚙️</button>
+    <div class="nav-tabs" id="navTabs">
+        <button class="tab-btn active" onclick="switchPage(event, 'all')">كل الخدمات</button>
+        <button class="tab-btn" onclick="switchPage(event, 'instagram')">إنستغرام</button>
+        <button class="tab-btn" onclick="switchPage(event, 'tiktok')">تيك توك</button>
+        <button class="tab-btn" onclick="switchPage(event, 'accounts')">بيع حسابات</button>
+        <button class="tab-btn admin-btn" onclick="tryAccessAdmin(event)">لوحة الآدمن ⚙️</button>
     </div>
 
     <!-- المحتوى الرئيسي -->
@@ -292,14 +292,14 @@
         <!-- صفحة المتجر (الخدمات) -->
         <div id="storePage" class="page active">
             <div id="servicesGrid" class="services-grid">
-                <!-- السلع سيتم توليدها هنا تلقائياً بواسطة الجافاسكريبت -->
+                <!-- السلع سيتم توليدها هنا تلقائياً -->
             </div>
         </div>
 
-        <!-- صفحة الآدمن (لوحة التحكم) -->
+        <!-- صفحة الآدمن المحمية -->
         <div id="adminPage" class="page">
             <div class="admin-box">
-                <h2>إضافة خدمة جديدة أونلاين</h2>
+                <h2>إدارة متجر آشور ميديا (المالك)</h2>
                 <form id="addServiceForm" onsubmit="addService(event)">
                     <div class="form-group">
                         <label>اسم الخدمة:</label>
@@ -325,7 +325,7 @@
                 </form>
 
                 <div class="admin-items-list">
-                    <h3 style="color: var(--white); margin: 20px 0 10px 0;">السلع الحالية (يمكنك حذفها):</h3>
+                    <h3 style="color: var(--white); margin: 20px 0 10px 0;">السلع الحالية في المتجر:</h3>
                     <div id="adminItemsContainer"></div>
                 </div>
             </div>
@@ -333,9 +333,14 @@
 
     </div>
 
-    <!-- الجافاسكريبت والتحكم الديناميكي -->
     <script>
-        // سلع افتراضية تظهر أول مرة يفتح فيها الموقع في حال كانت قاعدة البيانات فارغة
+        // الرمز السري الخاص بك (يمكنك تعديل 1996 لأي رمز تريده)
+        const ADMIN_PIN = "2004"; 
+        
+        // متغيّر للتحقق هل المالك قام بتسجيل الدخول في هذه الجلسة أم لا
+        let isAdminAuthenticated = false;
+
+        // السلع الافتراضية
         const defaultServices = [
             { id: 1, title: "زيادة 10k متابع خليجي", category: "instagram", price: "25$", desc: "متابعين بجودة عالية مع ضمان عدم النقصان." },
             { id: 2, title: "زيادة 50k لايك حقيقي", category: "instagram", price: "10$", desc: "تفاعل سريع وفوري على المنشورات." },
@@ -343,11 +348,9 @@
             { id: 4, title: "حساب إنستغرام 50k متفاعل", category: "accounts", price: "120$", desc: "حساب قديم ينشأ عام 2019 مع الإيميل الأساسي." }
         ];
 
-        // تحميل البيانات من LocalStorage أو استخدام الافتراضية
         let services = JSON.parse(localStorage.getItem('ashur_services')) || defaultServices;
         let currentFilter = 'all';
 
-        // دالة لعرض المنتجات في المتجر وفي لوحة الآدمن
         function renderStore() {
             const grid = document.getElementById('servicesGrid');
             const adminContainer = document.getElementById('adminItemsContainer');
@@ -356,7 +359,6 @@
             adminContainer.innerHTML = '';
 
             services.forEach(srv => {
-                // 1. عرض في المتجر حسب الفلتر المختار
                 if (currentFilter === 'all' || srv.category === currentFilter) {
                     let catName = srv.category === 'instagram' ? 'إنستغرام' : srv.category === 'tiktok' ? 'تيك توك' : 'بيع حسابات';
                     
@@ -375,7 +377,6 @@
                     `;
                 }
 
-                // 2. عرض في لوحة الآدمن لتسهيل الحذف
                 adminContainer.innerHTML += `
                     <div class="admin-item-row">
                         <span>${srv.title} (${srv.price})</span>
@@ -384,32 +385,50 @@
                 `;
             });
 
-            // حفظ التحديثات في ذاكرة المتصفح
             localStorage.setItem('ashur_services', JSON.stringify(services));
         }
 
-        // دالة التنقل بين الصفحات والأقسام
-        function switchPage(category) {
-            // إزالة نشاط الأزرار
+        // دالة فحص الرمز السري عند محاولة دخول لوحة الآدمن
+        function tryAccessAdmin(event) {
+            if (isAdminAuthenticated) {
+                // إذا كان مسجل دخول مسبقاً يدخل مباشرة
+                switchPage(event, 'admin');
+                return;
+            }
+
+            const enteredPin = prompt("الرجاء إدخال الرمز السري لمالك متجر آشور ميديا:");
+            
+            if (enteredPin === ADMIN_PIN) {
+                isAdminAuthenticated = true; // تفعيل صلاحية الآدمن
+                switchPage(event, 'admin');
+            } else if (enteredPin !== null) {
+                alert("الرمز السري خطأ! لا يمكنك الدخول.");
+            }
+        }
+
+        // دالة التنقل بين الصفحات
+        function switchPage(event, category) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             
-            // تحديد الزر المضغوط
-            event.target.classList.add('active');
+            if(event && event.target) {
+                event.target.classList.add('active');
+            }
 
-            if (category === 'admin') {
+            if (category === 'admin' && isAdminAuthenticated) {
                 document.getElementById('storePage').classList.remove('active');
                 document.getElementById('adminPage').classList.add('active');
             } else {
                 document.getElementById('adminPage').classList.remove('active');
-                document.getElementById('storePage').classList.add('add', 'active');
+                document.getElementById('storePage').classList.add('active');
                 currentFilter = category;
                 renderStore();
             }
         }
 
-        // دالة إضافة خدمة جديدة من لوحة التحكم (بدون كود)
+        // إضافة خدمة جديدة
         function addService(e) {
             e.preventDefault();
+            if (!isAdminAuthenticated) return; // حماية إضافية بالكود
             
             const title = document.getElementById('srvTitle').value;
             const category = document.getElementById('srvCategory').value;
@@ -417,7 +436,7 @@
             const desc = document.getElementById('srvDesc').value;
 
             const newService = {
-                id: Date.now(), // آيدي فريد يعتمد على الوقت
+                id: Date.now(),
                 title: title,
                 category: category,
                 price: price,
@@ -427,20 +446,21 @@
             services.push(newService);
             renderStore();
             
-            // إعادة تصفير الفورم
             document.getElementById('addServiceForm').reset();
-            alert('تمت إضافة السلعة بنجاح إلى المتجر أونلاين!');
+            alert('تمت إضافة السلعة بنجاح إلى متجرك!');
         }
 
-        // دالة حذف خدمة
+        // حذف خدمة
         function deleteService(id) {
+            if (!isAdminAuthenticated) return;
+            
             if(confirm('هل أنت متأكد من حذف هذه الخدمة؟')) {
                 services = services.filter(srv => srv.id !== id);
                 renderStore();
             }
         }
 
-        // دالة عند الضغط على شراء
+        // إرسال الطلب عبر الواتساب
         function orderService(title) {
             const popup = document.getElementById('buyPopup');
             popup.innerText = `لقد اخترت: (${title}) - جاري تحويلك للدفع...`;
@@ -448,12 +468,12 @@
             
             setTimeout(() => {
                 popup.style.display = 'none';
-                // هنا يمكنك ربط العميل برابط واتساب الخاص بك تلقائياً لإكمال الدفع:
-                window.open(`https://wa.me/964XXXXXXXXXX?text=مرحباً آشور ميديا، أريد شراء خدمة: ${encodeURIComponent(title)}`, '_blank');
+                // تذكر وضع رقم الواتساب الخاص بك هنا بدلاً من الـ X
+                window.open(`https://wa.me/9647714508609?text=مرحباً آشور ميديا، أريد شراء خدمة: ${encodeURIComponent(title)}`, '_blank');
             }, 2500);
         }
 
-        // التشغيل الأولي عند فتح الصفحة
+        // التشغيل الأولي
         renderStore();
     </script>
 </body>
