@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آشور ميديا | Ashur Media</title>
+    <style>
+        /* --- الألوان والهوية البصرية (طابع إلكتروني متطور) --- */
+        :root {
+            --bg-dark: #0b0c10;
+            --bg-card: #1f2833;
+            --neon-purple: #9d4edd;
+            --neon-blue: #00f5d4;
+            --text-light: #c5c6c7;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding-bottom: 60px;
+        }
+
+        /* --- الهيدر (Header) --- */
+        header {
+            background: linear-gradient(135deg, #120c1f, #1f2833);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-purple);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        header h1 {
+            color: var(--white);
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        header p {
+            color: var(--neon-blue);
+            margin-top: 5px;
+            font-size: 1rem;
+        }
+
+        /* --- أزرار التنقل --- */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px auto;
+            max-width: 1200px;
+            padding: 0 15px;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-card);
+            color: var(--white);
+            border: 1px solid var(--neon-purple);
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background-color: var(--neon-purple);
+            box-shadow: 0 0 10px var(--neon-purple);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.admin-btn {
+            border-color: var(--neon-blue);
+        }
+        .tab-btn.admin-btn:hover, .tab-btn.admin-btn.active {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* --- الحاويات الرئيسية --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* --- شبكة عرض الخدمات --- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 5px 15px rgba(0, 245, 212, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: var(--neon-purple);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        .card h3 {
+            color: var(--white);
+            margin: 15px 0 10px 0;
+        }
+
+        .card .price {
+            color: var(--neon-blue);
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, var(--neon-purple), #591a8c);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .buy-btn:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 8px var(--neon-purple);
+        }
+
+        /* --- لوحة تحكم الآدمن --- */
+        .admin-box {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--neon-blue);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .admin-box h2 {
+            color: var(--white);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--white);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-dark);
+            border: 1px solid #444;
+            color: white;
+            border-radius: 6px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--neon-blue);
+            outline: none;
+        }
+
+        .submit-btn {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* إدارة السلع الحالية للآدمن */
+        .admin-items-list {
+            margin-top: 30px;
+        }
+
+        .admin-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-dark);
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-right: 4px solid var(--neon-purple);
+        }
+
+        .del-btn {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* انيميشن بسيط لشراء السلعة */
+        .buy-popup {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 0 15px var(--neon-blue);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- التنبيهات منبثقة -->
+    <div id="buyPopup" class="buy-popup">تم اختيار الخدمة بنجاح! جاري توجيهك...</div>
+
+    <!-- الهيدر -->
+    <header>
+        <h1>آشور ميديا</h1>
+        <p>بوابتك المتطورة لخدمات السوشيال ميديا الاحترافية</p>
+    </header>
+
+    <!-- أزرار التنقل بين الأقسام -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchPage('all')">كل الخدمات</button>
+        <button class="tab-btn" onclick="switchPage('instagram')">إنستغرام</button>
+        <button class="tab-btn" onclick="switchPage('tiktok')">تيك توك</button>
+        <button class="tab-btn" onclick="switchPage('accounts')">بيع حسابات</button>
+        <button class="tab-btn admin-btn" onclick="switchPage('admin')">لوحة الآدمن ⚙️</button>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container">
+
+        <!-- صفحة المتجر (الخدمات) -->
+        <div id="storePage" class="page active">
+            <div id="servicesGrid" class="services-grid">
+                <!-- السلع سيتم توليدها هنا تلقائياً بواسطة الجافاسكريبت -->
+            </div>
+        </div>
+
+        <!-- صفحة الآدمن (لوحة التحكم) -->
+        <div id="adminPage" class="page">
+            <div class="admin-box">
+                <h2>إضافة خدمة جديدة أونلاين</h2>
+                <form id="addServiceForm" onsubmit="addService(event)">
+                    <div class="form-group">
+                        <label>اسم الخدمة:</label>
+                        <input type="text" id="srvTitle" placeholder="مثال: زيادة 5000 متابع حقيقي" required>
+                    </div>
+                    <div class="form-group">
+                        <label>القسم (التطبيق):</label>
+                        <select id="srvCategory" required>
+                            <option value="instagram">إنستغرام</option>
+                            <option value="tiktok">تيك توك</option>
+                            <option value="accounts">بيع حسابات</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر ($):</label>
+                        <input type="text" id="srvPrice" placeholder="مثال: 15$" required>
+                    </div>
+                    <div class="form-group">
+                        <label>وصف مختصر للخدمة:</label>
+                        <textarea id="srvDesc" rows="3" placeholder="ضمان تعويض، سرعة البدء..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">إضافة الخدمة للمتجر فوراً</button>
+                </form>
+
+                <div class="admin-items-list">
+                    <h3 style="color: var(--white); margin: 20px 0 10px 0;">السلع الحالية (يمكنك حذفها):</h3>
+                    <div id="adminItemsContainer"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- الجافاسكريبت والتحكم الديناميكي -->
+    <script>
+        // سلع افتراضية تظهر أول مرة يفتح فيها الموقع في حال كانت قاعدة البيانات فارغة
+        const defaultServices = [
+            { id: 1, title: "زيادة 10k متابع خليجي", category: "instagram", price: "25$", desc: "متابعين بجودة عالية مع ضمان عدم النقصان." },
+            { id: 2, title: "زيادة 50k لايك حقيقي", category: "instagram", price: "10$", desc: "تفاعل سريع وفوري على المنشورات." },
+            { id: 3, title: "زيادة 100k مشاهدة تيك توك", category: "tiktok", price: "5$", desc: "تساعد في صعود الحساب للاكسبلور بسرعة." },
+            { id: 4, title: "حساب إنستغرام 50k متفاعل", category: "accounts", price: "120$", desc: "حساب قديم ينشأ عام 2019 مع الإيميل الأساسي." }
+        ];
+
+        // تحميل البيانات من LocalStorage أو استخدام الافتراضية
+        let services = JSON.parse(localStorage.getItem('ashur_services')) || defaultServices;
+        let currentFilter = 'all';
+
+        // دالة لعرض المنتجات في المتجر وفي لوحة الآدمن
+        function renderStore() {
+            const grid = document.getElementById('servicesGrid');
+            const adminContainer = document.getElementById('adminItemsContainer');
+            
+            grid.innerHTML = '';
+            adminContainer.innerHTML = '';
+
+            services.forEach(srv => {
+                // 1. عرض في المتجر حسب الفلتر المختار
+                if (currentFilter === 'all' || srv.category === currentFilter) {
+                    let catName = srv.category === 'instagram' ? 'إنستغرام' : srv.category === 'tiktok' ? 'تيك توك' : 'بيع حسابات';
+                    
+                    grid.innerHTML += `
+                        <div class="card">
+                            <span class="badge">${catName}</span>
+                            <div>
+                                <h3>${srv.title}</h3>
+                                <p style="font-size: 0.9rem; color: #a0a5ab;">${srv.desc}</p>
+                            </div>
+                            <div>
+                                <div class="price">${srv.price}</div>
+                                <button class="buy-btn" onclick="orderService('${srv.title}')">شراء الخدمة الآن</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 2. عرض في لوحة الآدمن لتسهيل الحذف
+                adminContainer.innerHTML += `
+                    <div class="admin-item-row">
+                        <span>${srv.title} (${srv.price})</span>
+                        <button class="del-btn" onclick="deleteService(${srv.id})">حذف</button>
+                    </div>
+                `;
+            });
+
+            // حفظ التحديثات في ذاكرة المتصفح
+            localStorage.setItem('ashur_services', JSON.stringify(services));
+        }
+
+        // دالة التنقل بين الصفحات والأقسام
+        function switchPage(category) {
+            // إزالة نشاط الأزرار
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // تحديد الزر المضغوط
+            event.target.classList.add('active');
+
+            if (category === 'admin') {
+                document.getElementById('storePage').classList.remove('active');
+                document.getElementById('adminPage').classList.add('active');
+            } else {
+                document.getElementById('adminPage').classList.remove('active');
+                document.getElementById('storePage').classList.add('add', 'active');
+                currentFilter = category;
+                renderStore();
+            }
+        }
+
+        // دالة إضافة خدمة جديدة من لوحة التحكم (بدون كود)
+        function addService(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('srvTitle').value;
+            const category = document.getElementById('srvCategory').value;
+            const price = document.getElementById('srvPrice').value;
+            const desc = document.getElementById('srvDesc').value;
+
+            const newService = {
+                id: Date.now(), // آيدي فريد يعتمد على الوقت
+                title: title,
+                category: category,
+                price: price,
+                desc: desc
+            };
+
+            services.push(newService);
+            renderStore();
+            
+            // إعادة تصفير الفورم
+            document.getElementById('addServiceForm').reset();
+            alert('تمت إضافة السلعة بنجاح إلى المتجر أونلاين!');
+        }
+
+        // دالة حذف خدمة
+        function deleteService(id) {
+            if(confirm('هل أنت متأكد من حذف هذه الخدمة؟')) {
+                services = services.filter(srv => srv.id !== id);
+                renderStore();
+            }
+        }
+
+        // دالة عند الضغط على شراء
+        function orderService(title) {
+            const popup = document.getElementById('buyPopup');
+            popup.innerText = `لقد اخترت: (${title}) - جاري تحويلك للدفع...`;
+            popup.style.display = 'block';
+            
+            setTimeout(() => {
+                popup.style.display = 'none';
+                // هنا يمكنك ربط العميل برابط واتساب الخاص بك تلقائياً لإكمال الدفع:
+                window.open(`https://wa.me/964XXXXXXXXXX?text=مرحباً آشور ميديا، أريد شراء خدمة: ${encodeURIComponent(title)}`, '_blank');
+            }, 2500);
+        }
+
+        // التشغيل الأولي عند فتح الصفحة
+        renderStore();
+    </script>
+</body>
+</html>
